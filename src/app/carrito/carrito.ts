@@ -1,0 +1,5 @@
+import { Component, signal } from '@angular/core';
+import { ServicioTienda } from '../servicio-tienda';
+import { ProductoCarrito } from '../model/productoCarrito';
+@Component({ imports: [], selector: 'app-carrito', styleUrl: './carrito.css', templateUrl: './carrito.html' })
+export class Carrito { productosCarrito = signal<ProductoCarrito[]>([]); error = signal(''); constructor(private servicio: ServicioTienda) {} ngOnInit() { this.cargar(); } cargar() { this.servicio.obtenerProductosCarrito().subscribe({next: r => this.productosCarrito.set(r), error: () => this.error.set('No se pudo consultar el carrito')}); } actualizar(p: ProductoCarrito, e: Event) { const c = Number((e.target as HTMLInputElement).value); this.servicio.actualizarLinea(p.variante.id, c).subscribe({next: () => this.cargar(), error: x => this.error.set(x.error?.mensaje || 'Cantidad no disponible')}); } quitar(p: ProductoCarrito) { this.servicio.quitarLinea(p.variante.id).subscribe(() => this.cargar()); } vaciar() { this.servicio.vaciarCarrito().subscribe(() => this.cargar()); } }

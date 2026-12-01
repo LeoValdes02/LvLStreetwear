@@ -1,0 +1,1 @@
+<?php require '_api.php'; $d=cuerpo(); $id=entero($d['variante_id']??null); if(!$id)respuesta(['ok'=>false,'mensaje'=>'Variante inválida'],400); unset($_SESSION['level_carrito'][$id]); respuesta(['ok'=>true]);

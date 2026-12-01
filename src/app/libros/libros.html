@@ -1,0 +1,7 @@
+<main class="catalogo">
+  <h1>DROP 001</h1><p>Prendas esenciales. Unidades limitadas.</p>
+  <nav class="filtros"><button (click)="filtrar('')">Todo</button><button (click)="filtrar('sudaderas')">Sudaderas</button><button (click)="filtrar('camisetas')">Camisetas</button></nav>
+  @if (cargando()) { <p>Cargando catálogo…</p> } @else if (error()) { <p role="alert">{{ error() }}</p> } @else if (!libros().length) { <p>No hay prendas activas en esta categoría.</p> }
+  <section class="grid">@for (p of libros(); track p.id) { <article class="card"><img [src]="p.imagenPrincipal || '/server/imagenes/placeholder.svg'" [alt]="p.nombre"><h2>{{p.nombre}}</h2><p>{{p.marca}} · {{p.categoria}}</p><strong>{{p.precio | number:'1.2-2'}} €</strong><a [routerLink]="['/producto', p.id]">Ver ficha</a>@if (p.variantes?.length) { <button (click)="agregarAlCarrito(p.variantes![0].id)">Añadir talla {{p.variantes![0].talla}}</button> }</article> }</section>
+  @if (mensaje()) { <p role="status">{{mensaje()}}</p> }
+</main>
