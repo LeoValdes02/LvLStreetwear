@@ -1,0 +1,13 @@
+<?php require '_api.php';
+require '../conexion/conexion.php';
+$d = cuerpo();
+$id = entero($d['variante_id'] ?? null);
+$cantidad = entero($d['cantidad'] ?? null);
+if (!$id || !$cantidad) respuesta(['ok' => false, 'mensaje' => 'Variante o cantidad inválida'], 400);
+$q = $pdo->prepare('SELECT v.id,v.stock FROM variantes v JOIN productos p ON p.id=v.producto_id WHERE v.id=:id AND p.activo=1');
+$q->execute(['id' => $id]);
+$v = $q->fetch();
+$actual = (int)($_SESSION['level_carrito'][$id] ?? 0);
+if (!$v || $actual + $cantidad > (int)$v['stock']) respuesta(['ok' => false, 'mensaje' => 'Stock insuficiente'], 409);
+$_SESSION['level_carrito'][$id] = $actual + $cantidad;
+respuesta(['ok' => true, 'mensaje' => 'Añadido al carrito']);
