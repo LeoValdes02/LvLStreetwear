@@ -1,17 +1,54 @@
-<main><h1>Tu carrito</h1>
-  @if (cargando()) { <p>Cargando carrito…</p> }
-  @else if (error()) { <p role="alert">{{ error() }}</p> }
-  @else if (!lineasCarrito().length) { <p>Tu carrito está vacío.</p> }
-  @else {
+<main>
+  <p class="eyebrow">LeVeL / Tu selección</p>
+  <h1>Tu carrito</h1>
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  @if (cargando()) {
+    <p role="status">Cargando carrito…</p>
+  } @else if (!lineasCarrito().length) {
+    <div class="notice">
+      <p>Tu carrito está vacío.</p>
+      <a routerLink="/catalogo">Explorar el catálogo ↗</a>
+    </div>
+  } @else {
     <button (click)="vaciar()">Vaciar carrito</button>
     @for (producto of lineasCarrito(); track producto.variante.id) {
-      <article><strong>{{ producto.producto.nombre }}</strong> · {{ producto.variante.talla }} / {{ producto.variante.color }} · {{ producto.producto.precio | number:'1.2-2' }} €
-        <input type="number" min="1" [max]="producto.variante.stock" [value]="producto.cantidad" (change)="actualizar(producto, $event)">
-        <button (click)="quitar(producto)">Quitar</button>
-        @if (!producto.disponible) { <span role="alert">Sin disponibilidad</span> }
+      <article class="cart-line">
+        <img
+          #foto
+          [src]="producto.producto.imagenPrincipal || '/producto-placeholder.svg'"
+          (error)="foto.src = '/producto-placeholder.svg'"
+          [alt]="producto.producto.nombre"
+        />
+        <div>
+          <h2>{{ producto.producto.nombre }}</h2>
+          <p>{{ producto.variante.talla }} / {{ producto.variante.color }}</p>
+          <p>
+            {{ producto.producto.precio | number: '1.2-2' }} € / unidad · Stock:
+            {{ producto.variante.stock }}
+          </p>
+          <div class="cart-actions">
+            <label
+              >Cantidad<input
+                type="number"
+                min="1"
+                [max]="producto.variante.stock"
+                [value]="producto.cantidad"
+                (change)="actualizar(producto, $event)" /></label
+            ><button (click)="quitar(producto)">Quitar</button>
+          </div>
+          @if (!producto.disponible) {
+            <p role="alert">Sin disponibilidad</p>
+          }
+        </div>
+        <p class="price">{{ producto.producto.precio * producto.cantidad | number: '1.2-2' }} €</p>
       </article>
     }
-    <p><strong>Total: {{ total() | number:'1.2-2' }} €</strong></p>
-    <a routerLink="/pedido">Realizar pedido</a>
+    <section class="summary">
+      <h2>Resumen</h2>
+      <p class="price">Total: {{ total() | number: '1.2-2' }} €</p>
+      <a class="button" routerLink="/pedido">Realizar pedido ↗</a>
+    </section>
   }
 </main>

@@ -40,7 +40,8 @@ function mostrarMensaje(): void
     unset($_SESSION['admin_mensaje']);
     if ($mensaje !== null) {
         $color = $mensaje['error'] ? '#8b0000' : '#166534';
-        echo '<p style="color:' . $color . '">' . e($mensaje['texto']) . '</p>';
+        $rol = $mensaje['error'] ? 'alert' : 'status';
+        echo '<p role="' . $rol . '" style="color:' . $color . '">' . e($mensaje['texto']) . '</p>';
     }
 }
 

@@ -1,30 +1,174 @@
-<main>
+<main class="checkout">
   <h1>Confirmar pedido</h1>
-  <p>Pago simulado para una práctica académica. No introduzcas datos reales de tarjeta.</p>
-  @if (pedidoId(); as id) { <p role="status">Pedido registrado con identificador {{ id }}. Pago simulado.</p> }
-  @else if (cargando()) { <p>Cargando carrito…</p> }
-  @else {
-    @if (error()) { <p role="alert">{{ error() }}</p> }
-    @if (!lineas().length) { <p>El carrito está vacío.</p><a routerLink="/libros">Volver al catálogo</a> }
-    @else {
-      <h2>Resumen</h2>
-      @for (linea of lineas(); track linea.variante.id) { <p>{{ linea.producto.nombre }} · {{ linea.variante.talla }} / {{ linea.variante.color }} · {{ linea.cantidad }} × {{ linea.producto.precio | number:'1.2-2' }} €</p> }
-      <p>Total: {{ total() | number:'1.2-2' }} €</p>
+  <p class="notice">
+    Pago simulado para una práctica académica. No introduzcas datos reales de tarjeta.
+  </p>
+  @if (pedidoId(); as id) {
+    <p class="confirmation" role="status">
+      Pedido registrado con identificador {{ id }}. Pago simulado.
+    </p>
+  } @else if (cargando()) {
+    <p>Cargando carrito…</p>
+  } @else {
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    @if (!lineas().length) {
+      <p>El carrito está vacío.</p>
+      <a routerLink="/catalogo">Volver al catálogo</a>
+    } @else {
+      <section class="summary">
+        <h2>Resumen</h2>
+        @for (linea of lineas(); track linea.variante.id) {
+          <p>
+            {{ linea.producto.nombre }} · {{ linea.variante.talla }} / {{ linea.variante.color }} ·
+            {{ linea.cantidad }} × {{ linea.producto.precio | number: '1.2-2' }} €
+          </p>
+        }
+        <p>Total: {{ total() | number: '1.2-2' }} €</p>
+      </section>
       <form #formulario="ngForm" (ngSubmit)="confirmar(formulario)">
-        <fieldset><legend>Envío</legend>
-          <p><label>Nombre completo <input name="nombre" [(ngModel)]="datos.nombre" required minlength="2" maxlength="160"></label></p>
-          <p><label>Dirección <input name="direccion" [(ngModel)]="datos.direccion" required minlength="3" maxlength="255"></label></p>
-          <p><label>Código postal <input name="codigoPostal" [(ngModel)]="datos.codigoPostal" required pattern="[0-9]{5}"></label></p>
-          <p><label>Teléfono <input name="telefono" [(ngModel)]="datos.telefono" required pattern="[0-9+ ]{9,20}"></label></p>
+        <fieldset>
+          <legend>Envío</legend>
+          <p>
+            <label
+              >Nombre completo
+              <input
+                name="nombre"
+                [(ngModel)]="datos.nombre"
+                required
+                minlength="2"
+                maxlength="160"
+            /></label>
+            @if (
+              formulario.controls['nombre']?.invalid &&
+              (formulario.controls['nombre']?.touched || formulario.submitted)
+            ) {
+              <span class="field-error" role="alert">Revisa este campo y su formato.</span>
+            }
+          </p>
+          <p>
+            <label
+              >Dirección
+              <input
+                name="direccion"
+                [(ngModel)]="datos.direccion"
+                required
+                minlength="3"
+                maxlength="255"
+            /></label>
+            @if (
+              formulario.controls['direccion']?.invalid &&
+              (formulario.controls['direccion']?.touched || formulario.submitted)
+            ) {
+              <span class="field-error" role="alert">Revisa este campo y su formato.</span>
+            }
+          </p>
+          <p>
+            <label
+              >Código postal
+              <input
+                name="codigoPostal"
+                [(ngModel)]="datos.codigoPostal"
+                required
+                pattern="[0-9]{5}"
+            /></label>
+            @if (
+              formulario.controls['codigoPostal']?.invalid &&
+              (formulario.controls['codigoPostal']?.touched || formulario.submitted)
+            ) {
+              <span class="field-error" role="alert">Revisa este campo y su formato.</span>
+            }
+          </p>
+          <p>
+            <label
+              >Teléfono
+              <input name="telefono" [(ngModel)]="datos.telefono" required pattern="[0-9+ ]{9,20}"
+            /></label>
+            @if (
+              formulario.controls['telefono']?.invalid &&
+              (formulario.controls['telefono']?.touched || formulario.submitted)
+            ) {
+              <span class="field-error" role="alert">Revisa este campo y su formato.</span>
+            }
+          </p>
         </fieldset>
-        <fieldset><legend>Pago simulado</legend>
-          <p><label>Tipo de tarjeta <select name="tipoTarjeta" [(ngModel)]="datos.tipoTarjeta" required><option value="">Selecciona</option><option value="visa">Visa</option><option value="mastercard">Mastercard</option></select></label></p>
-          <p><label>Número ficticio <input name="numeroTarjeta" [(ngModel)]="datos.numeroTarjeta" required pattern="[0-9]{16}" autocomplete="off"></label></p>
-          <p><label>Titular <input name="titular" [(ngModel)]="datos.titular" required minlength="2" maxlength="160"></label></p>
-          <p><label>Caducidad <input type="month" name="caducidad" [(ngModel)]="datos.caducidad" [min]="mesActual" required></label></p>
+        <fieldset>
+          <legend>Pago simulado</legend>
+          <p>
+            <label
+              >Tipo de tarjeta
+              <select name="tipoTarjeta" [(ngModel)]="datos.tipoTarjeta" required>
+                <option value="">Selecciona</option>
+                <option value="visa">Visa</option>
+                <option value="mastercard">Mastercard</option>
+              </select></label
+            >
+            @if (
+              formulario.controls['tipoTarjeta']?.invalid &&
+              (formulario.controls['tipoTarjeta']?.touched || formulario.submitted)
+            ) {
+              <span class="field-error" role="alert">Revisa este campo y su formato.</span>
+            }
+          </p>
+          <p>
+            <label
+              >Número ficticio
+              <input
+                name="numeroTarjeta"
+                [(ngModel)]="datos.numeroTarjeta"
+                required
+                pattern="[0-9]{16}"
+                autocomplete="off"
+            /></label>
+            @if (
+              formulario.controls['numeroTarjeta']?.invalid &&
+              (formulario.controls['numeroTarjeta']?.touched || formulario.submitted)
+            ) {
+              <span class="field-error" role="alert">Revisa este campo y su formato.</span>
+            }
+          </p>
+          <p>
+            <label
+              >Titular
+              <input
+                name="titular"
+                [(ngModel)]="datos.titular"
+                required
+                minlength="2"
+                maxlength="160"
+            /></label>
+            @if (
+              formulario.controls['titular']?.invalid &&
+              (formulario.controls['titular']?.touched || formulario.submitted)
+            ) {
+              <span class="field-error" role="alert">Revisa este campo y su formato.</span>
+            }
+          </p>
+          <p>
+            <label
+              >Caducidad
+              <input
+                type="month"
+                name="caducidad"
+                [(ngModel)]="datos.caducidad"
+                [min]="mesActual"
+                required
+            /></label>
+            @if (
+              formulario.controls['caducidad']?.invalid &&
+              (formulario.controls['caducidad']?.touched || formulario.submitted)
+            ) {
+              <span class="field-error" role="alert">Revisa este campo y su formato.</span>
+            }
+          </p>
         </fieldset>
-        @if (formulario.submitted && formulario.invalid) { <p role="alert">Revisa los campos obligatorios y sus formatos.</p> }
-        <button type="submit" [disabled]="enviando()">{{ enviando() ? 'Enviando…' : 'Confirmar pedido' }}</button>
+        @if (formulario.submitted && formulario.invalid) {
+          <p role="alert">Revisa los campos obligatorios y sus formatos.</p>
+        }
+        <button type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando…' : 'Confirmar pedido' }}
+        </button>
       </form>
     }
   }

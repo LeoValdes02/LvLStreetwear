@@ -39,10 +39,14 @@ export class ProductoDetalles {
 
   seleccionar(variante: Variante): void { this.variante.set(variante); }
 
-  agregar(): void {
+  agregar(cantidad = 1): void {
     const variante = this.variante();
     if (variante === null || variante.stock < 1) return;
-    this.servicio.agregarProductoCarrito(variante.id).subscribe({
+    if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > variante.stock) {
+      this.mensaje.set('Elige una cantidad válida dentro del stock disponible.');
+      return;
+    }
+    this.servicio.agregarProductoCarrito(variante.id, cantidad).subscribe({
       next: (respuesta) => this.mensaje.set(respuesta.mensaje),
       error: (error) => this.mensaje.set(error.error?.mensaje || 'No se pudo añadir al carrito.'),
     });

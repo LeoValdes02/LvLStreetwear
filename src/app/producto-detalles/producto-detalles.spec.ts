@@ -29,4 +29,16 @@ describe('ProductoDetalles', () => {
     const componente = await crear(null);
     expect(componente.error()).toBe('Prenda no encontrada.');
   });
+
+  it('envía la cantidad elegida y rechaza cantidades fuera del stock', async () => {
+    const componente = await crear('1');
+    componente.variante.set({ id: 8, talla: 'M', color: 'Negro', stock: 3 });
+    const agregar = vi.spyOn(TestBed.inject(ServicioTienda), 'agregarProductoCarrito');
+    componente.agregar(2);
+    expect(agregar).toHaveBeenCalledWith(8, 2);
+    agregar.mockClear();
+    for (const cantidad of [0, -1, 1.5, 4, NaN]) componente.agregar(cantidad);
+    expect(agregar).not.toHaveBeenCalled();
+    expect(componente.mensaje()).toContain('cantidad válida');
+  });
 });

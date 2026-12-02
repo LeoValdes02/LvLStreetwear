@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { provideRouter } from '@angular/router';
 import { Carrito } from './carrito';
 import { ServicioTienda } from '../servicio-tienda';
 
@@ -12,7 +13,7 @@ describe('Carrito', () => {
       obtenerProductosCarrito: vi.fn(() => of([])), actualizarLinea: vi.fn(() => of({ ok: true, mensaje: '' })),
       quitarLinea: vi.fn(() => of({ ok: true, mensaje: '' })), vaciarCarrito: vi.fn(() => of({ ok: true, mensaje: '' })),
     };
-    await TestBed.configureTestingModule({ imports: [Carrito], providers: [{ provide: ServicioTienda, useValue: servicio }] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [Carrito], providers: [provideRouter([]), { provide: ServicioTienda, useValue: servicio }] }).compileComponents();
     const fixture: ComponentFixture<Carrito> = TestBed.createComponent(Carrito);
     component = fixture.componentInstance;
     fixture.detectChanges();

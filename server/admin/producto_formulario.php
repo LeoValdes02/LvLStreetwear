@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><title><?= isset($producto['id']) ? 'Editar' : 'Nuevo' ?> producto</title></head><body>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title><?= isset($producto['id']) ? 'Editar' : 'Nuevo' ?> producto</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="admin.css"></head><body class="admin">
 <?php require __DIR__ . '/menu.php'; ?>
 <h1><?= isset($producto['id']) ? 'Editar producto' : 'Nuevo producto' ?></h1>
 <form action="guardar_producto.php" method="post" enctype="multipart/form-data">

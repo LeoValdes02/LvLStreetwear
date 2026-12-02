@@ -1,9 +1,13 @@
-<header>
-  <h1 class="titulo">LeVeL Streetwear · DROP 001</h1>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="site-header">
+  <a class="brand" routerLink="/catalogo" aria-label="LeVeL — catálogo">LeVeL</a>
   <nav aria-label="Navegación principal">
-    <a routerLink="/libros">CATÁLOGO</a>
-    <a routerLink="/carrito">CARRITO</a>
-    <a href="/server/admin/index.php">ADMINISTRACIÓN</a>
+    <a routerLink="/catalogo">CATÁLOGO</a><a routerLink="/carrito">CARRITO ↗</a>
   </nav>
 </header>
-<router-outlet></router-outlet>
+<div id="contenido" tabindex="-1"><router-outlet></router-outlet></div>
+<footer class="site-footer">
+  <span class="brand">LeVeL</span>
+  <p>NO RULES. JUST LEVELS.</p>
+  <a href="/server/admin/index.php">Administración</a>
+</footer>
