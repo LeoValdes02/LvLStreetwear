@@ -1,0 +1,27 @@
+<main class="catalogo">
+  <h2>DROP 001</h2>
+  <p>Prendas esenciales. Unidades limitadas.</p>
+  <nav class="filtros" aria-label="Filtrar catálogo">
+    <button (click)="filtrar('')">Todo</button>
+    <button (click)="filtrar('sudaderas')">Sudaderas</button>
+    <button (click)="filtrar('camisetas')">Camisetas</button>
+    <button (click)="filtrar('pantalones')">Pantalones</button>
+    <button (click)="filtrar('accesorios')">Accesorios</button>
+  </nav>
+  @if (cargando()) { <p>Cargando catálogo…</p> }
+  @else if (error()) { <p role="alert">{{ error() }}</p> }
+  @else if (!productos().length) { <p>No hay prendas activas en esta categoría.</p> }
+  @else { <section class="grid">
+    @for (producto of productos(); track producto.id) {
+      <article class="card">
+        @if (producto.imagenPrincipal) { <img [src]="producto.imagenPrincipal" [alt]="producto.nombre"> }
+        <h3>{{ producto.nombre }}</h3><p>{{ producto.marca }} · {{ producto.categoria }}</p>
+        <strong>{{ producto.precio | number:'1.2-2' }} €</strong>
+        <p><a [routerLink]="['/producto', producto.id]">Ver ficha</a></p>
+        @if (varianteDisponible(producto); as variante) { <button (click)="agregarAlCarrito(variante)">Añadir talla {{ variante.talla }}</button> }
+        @else { <p>Agotado</p> }
+      </article>
+    }
+  </section> }
+  @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+</main>

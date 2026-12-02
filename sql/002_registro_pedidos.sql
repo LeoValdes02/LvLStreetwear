@@ -1,0 +1,20 @@
+USE level_streetwear;
+
+CREATE TABLE IF NOT EXISTS level_pedidos (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ clave CHAR(36) NOT NULL UNIQUE,
+ nombre VARCHAR(160) NOT NULL, direccion VARCHAR(255) NOT NULL,
+ codigo_postal VARCHAR(10) NOT NULL, telefono VARCHAR(20) NOT NULL,
+ tipo_tarjeta VARCHAR(20) NOT NULL, titular VARCHAR(160) NOT NULL,
+ caducidad CHAR(7) NOT NULL, ultimos_cuatro CHAR(4) NOT NULL,
+ total_centimos BIGINT UNSIGNED NOT NULL, fecha TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS level_pedido_lineas (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ pedido_id BIGINT UNSIGNED NOT NULL, variante_id INT UNSIGNED NOT NULL,
+ cantidad INT UNSIGNED NOT NULL, precio_centimos BIGINT UNSIGNED NOT NULL,
+ INDEX (pedido_id), INDEX (variante_id),
+ FOREIGN KEY (pedido_id) REFERENCES level_pedidos(id),
+ FOREIGN KEY (variante_id) REFERENCES variantes(id)
+) ENGINE=InnoDB;

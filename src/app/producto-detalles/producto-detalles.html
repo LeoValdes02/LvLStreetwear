@@ -1,0 +1,16 @@
+<main>
+  @if (cargando()) { <p>Cargando ficha…</p> }
+  @else if (error()) { <p role="alert">{{ error() }}</p><p><a routerLink="/libros">Volver al catálogo</a></p> }
+  @else if (producto(); as producto) {
+    @if (producto.imagenPrincipal) { <img [src]="producto.imagenPrincipal" [alt]="producto.nombre"> }
+    <h1>{{ producto.nombre }}</h1><p>{{ producto.descripcion }}</p><p>{{ producto.precio | number:'1.2-2' }} €</p>
+    <h2>Elige talla y color</h2>
+    @for (opcion of producto.variantes; track opcion.id) {
+      <button [disabled]="opcion.stock < 1" [class.selected]="variante()?.id === opcion.id" (click)="seleccionar(opcion)">
+        {{ opcion.talla }} · {{ opcion.color }} · {{ opcion.stock ? 'Disponible' : 'Agotado' }}
+      </button>
+    }
+    <p><button [disabled]="!variante() || variante()!.stock < 1" (click)="agregar()">Añadir al carrito</button></p>
+    @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+  }
+</main>

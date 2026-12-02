@@ -1,1 +1,17 @@
-<main><h1>Tu carrito</h1><button (click)="vaciar()">Vaciar carrito</button>@if (error()) { <p role="alert">{{error()}}</p> } @if (!productosCarrito().length) { <p>Tu carrito está vacío.</p> } @for (p of productosCarrito(); track p.variante.id) { <article><strong>{{p.producto.nombre}}</strong> · {{p.variante.talla}} / {{p.variante.color}} · {{p.producto.precio}} €<input type="number" min="1" [max]="p.variante.stock" [value]="p.cantidad" (change)="actualizar(p, $event)"><button (click)="quitar(p)">Quitar</button>@if (!p.disponible) { <span role="alert">Sin disponibilidad</span> }</article> }</main>
+<main><h1>Tu carrito</h1>
+  @if (cargando()) { <p>Cargando carrito…</p> }
+  @else if (error()) { <p role="alert">{{ error() }}</p> }
+  @else if (!lineasCarrito().length) { <p>Tu carrito está vacío.</p> }
+  @else {
+    <button (click)="vaciar()">Vaciar carrito</button>
+    @for (producto of lineasCarrito(); track producto.variante.id) {
+      <article><strong>{{ producto.producto.nombre }}</strong> · {{ producto.variante.talla }} / {{ producto.variante.color }} · {{ producto.producto.precio | number:'1.2-2' }} €
+        <input type="number" min="1" [max]="producto.variante.stock" [value]="producto.cantidad" (change)="actualizar(producto, $event)">
+        <button (click)="quitar(producto)">Quitar</button>
+        @if (!producto.disponible) { <span role="alert">Sin disponibilidad</span> }
+      </article>
+    }
+    <p><strong>Total: {{ total() | number:'1.2-2' }} €</strong></p>
+    <a routerLink="/pedido">Realizar pedido</a>
+  }
+</main>

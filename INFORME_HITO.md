@@ -1,39 +1,41 @@
 # Informe hito vertical LeVeL Streetwear
 
-## 1. SQL y arranque
+## Registro de pedidos (2 de diciembre de 2026)
 
-El esquema reproducible está en `sql/001_level_streetwear.sql`. Crea `level_streetwear`, las tablas `productos` y `variantes`, claves/índices, dos prendas y cuatro variantes (incluida una agotada). Crear fuera de Git `server/conexion/config.local.php` a partir de `server/conexion/config.example.php`, con una cuenta limitada a esta BD.
+Se han añadido el formulario de envío y pago simulado, el modelo y servicio Angular, el endpoint PDO y la migración incremental `002_registro_pedidos.sql`. Las tablas nuevas son independientes de `producto_pedido`. El endpoint bloquea variantes, calcula el total con precios de MySQL, guarda líneas y descuenta stock en una transacción; solo vacía el carrito tras confirmar. La clave de confirmación evita duplicados en reenvíos de la misma sesión.
 
-Arranque previsto en XAMPP: copiar esta carpeta a `C:/xampp/htdocs/level-streetwear`, arrancar Apache y MySQL, importar el SQL, crear la configuración local y ejecutar `npm ci` y `npm start`. El proxy usa `/server/` contra `http://localhost/level-streetwear/server/`.
+El proyecto de trabajo está en `D:\2DAW2026\Clases_Ares\angular_php\level-streetwear` y Apache usa `C:\xampp\htdocs\level-streetwear`. Para probar, consulta el README y sincroniza el endpoint, preservando `config.local.php`. No se ha ejecutado la migración ni se ha probado la integración con MySQL; quedan pendientes pruebas reales de concurrencia, rollback y reenvío.
 
-## 2. Cambios
+Verificación local: `npm run build` correcto; `npm test -- --watch=false` correcto (6 archivos, 15 pruebas); `C:\xampp\php\php.exe -l server/rest/registrar-pedido.php` sin errores de sintaxis. Las pruebas Angular no sustituyen la integración con MySQL.
 
-- Router y bootstrap Angular: ruta de entrada, ficha `/producto/:id`, `provideHttpClient`, navegación LeVeL y eliminación de navegación que pisaba URLs.
-- Catálogo: modelos de prenda/variante, filtro de categoría, estados carga/error/vacío, imagen y disponibilidad.
-- API: listado/ficha de activos, JSON estable, 404 para ID inexistente; carrito de sesión con clave propia, validación de IDs/cantidades/stock, actualización, retirada y vaciado.
-- Panel: menú LeVeL y retirada del enlace de pedidos inexistente. La administración completa de alta/edición/CSRF/subida queda pendiente de la disponibilidad de PHP y de adaptar los formularios existentes.
-- Configuración: conexión solo a `level_streetwear`, PDO MySQL y RedBean congelado; credenciales fuera de Git.
+## Cambios realizados
 
-## 3. Decisiones
+- La conexión compartida usa PDO con UTF-8, excepciones, `FETCH_ASSOC`, consultas preparadas y configuración opcional en `config.local.php`.
+- El proxy conserva `/server` al dirigir Angular a `http://localhost/level-streetwear`.
+- El catálogo devuelve solo productos activos, soporta categoría y expone variantes con talla, color y stock. La ficha devuelve 400 para un ID inválido y 404 para un producto no activo o inexistente.
+- El carrito usa la sesión `LEVEL_STREETWEAR`, guarda cantidades por `variante_id` y obtiene precio y stock desde MySQL. Las operaciones rechazadas no alteran la línea existente.
+- Angular tipa productos, variantes y líneas de carrito; muestra carga, error y vacío, permite filtrar, entrar directamente en `/producto/:id` y muestra el total.
+- El panel se ha adaptado de RedBeanPHP a PDO. Ofrece alta, edición, variantes, desactivación lógica, CSRF, salida escapada y validación de imágenes.
+- El SQL es repetible sin `DROP DATABASE`, crea claves e índices y aporta productos y variantes de DROP 001.
 
-Se mantienen los nombres de componentes del profesor (`libros`, `libro-detalles`, `ServicioTienda`) para minimizar la reescritura. La variante es la unidad del carrito; Angular nunca envía precios. No se toca `src.zip` ni la copia original.
+## Verificación ejecutada
 
-## 4. Pruebas
+| Comprobación | Resultado |
+|---|---|
+| `php -l` en conexión, todos los REST y todos los archivos del panel | Correcta: sin errores de sintaxis en 20 archivos PHP |
+| `git diff --check` | Sin errores de espacios; Git solo avisa de normalización LF/CRLF en Windows |
+| `rg` para `R::` fuera de `rb-mysql.php` | Sin usos de RedBeanPHP en el panel o REST |
+| Comprobación de XAMPP | Existen `C:\xampp\php\php.exe`, Apache y MySQL |
+| `npm ci` | Bloqueada: Windows mantiene bloqueado `node.napi.node` de `@lmdb` por un proceso Node externo |
+| `npm run build` y `npm test -- --watch=false` | Bloqueadas: el `npm ci` parcial dejó Angular CLI sin instalar |
+| Peticiones HTTP a `/level-streetwear/server/` | Bloqueadas: este checkout no está instalado en `C:\xampp\htdocs\level-streetwear` y no existe `config.local.php` |
 
-| Comando | Resultado | Estado |
-|---|---|---|
-| `node --version`, `npm --version`, `npx ng version` | Node 26.13.0, npm 11.20.0, Angular/CLI 22.3.0 | OK |
-| `npm run build` | Application bundle generation complete | OK |
-| `npm test -- --watch=false` | 6 ficheros, 7 tests, todos pasan | OK |
-| `php -l` en PHP modificado | `php` no está en PATH | BLOQUEADA |
-| XAMPP `C:/xampp/php/php.exe`, MySQL y Apache | no existen en esas rutas | BLOQUEADA |
-| Integración BD, catálogo, panel y carrito real | requiere XAMPP/PHP/MySQL y `config.local.php` | BLOQUEADA |
-| Git | solo `git status`, `git branch`, `git log`; sin escritura | OK |
+## Pasos pendientes en XAMPP
 
-## 5. Pendientes y bloqueos
+1. Cierra el proceso Node que bloquea `node_modules\@lmdb\lmdb-win32-x64\node.napi.node` y ejecuta `npm ci` desde este proyecto.
+2. Ejecuta `npm run build` y `npm test -- --watch=false`.
+3. Copia el proyecto a `C:\xampp\htdocs\level-streetwear`.
+4. Inicia Apache y MySQL, importa `sql/001_level_streetwear.sql` desde phpMyAdmin y crea `server/conexion/config.local.php` desde el ejemplo.
+5. Inicia Angular con `npm start` y verifica catálogo, ficha, carrito y administración en las URLs del README.
 
-Configurar XAMPP real y ejecutar el SQL. Después completar el panel con POST+CSRF, alta/edición de variantes, activación sin borrado físico, validación MIME/tamaño de imágenes y preservación de imagen anterior. Ejecutar `php -l` y las pruebas manuales de cookie/sesión con Apache.
-
-## 6. Relación concreta
-
-`LVL-D001-HOOD` identifica una fila de `productos`; sus variantes `(M, Negro, stock 5)` y `(L, Negro, stock 2)` tienen `producto_id`. Si el usuario añade la variante M dos veces, la sesión `LEVEL_STREETWEAR` conserva `{ variante_id: 1, cantidad: 2 }`; el listado vuelve a unir variante y producto, obtiene el precio vigente de BD y rechaza cualquier actualización por encima del stock sin modificar la línea.
+No se ha modificado una base de datos existente ni se ha borrado ningún archivo del proyecto.

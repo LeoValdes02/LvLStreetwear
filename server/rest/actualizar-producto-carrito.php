@@ -1,12 +1,28 @@
-<?php require '_api.php';
-require '../conexion/conexion.php';
-$d = cuerpo();
-$id = entero($d['variante_id'] ?? null);
-$c = entero($d['cantidad'] ?? null);
-if (!$id || !$c) respuesta(['ok' => false, 'mensaje' => 'Cantidad inválida'], 400);
-$q = $pdo->prepare('SELECT v.stock FROM variantes v JOIN productos p ON p.id=v.producto_id WHERE v.id=:id AND p.activo=1');
-$q->execute(['id' => $id]);
-$v = $q->fetch();
-if (!$v || $c > (int)$v['stock']) respuesta(['ok' => false, 'mensaje' => 'Stock insuficiente'], 409);
-$_SESSION['level_carrito'][$id] = $c;
-respuesta(['ok' => true]);
+<?php
+
+require __DIR__ . '/_api.php';
+require __DIR__ . '/../conexion/conexion.php';
+soloPost();
+$datos = cuerpo();
+$id = entero($datos['variante_id'] ?? null);
+$cantidad = entero($datos['cantidad'] ?? null);
+if ($id === null || $cantidad === null) {
+    errorApi('Variante o cantidad no válida.', 400);
+}
+
+try {
+    $consulta = $pdo->prepare('SELECT v.stock FROM variantes v JOIN productos p ON p.id = v.producto_id
+        WHERE v.id = :id AND p.activo = 1');
+    $consulta->execute(['id' => $id]);
+    $variante = $consulta->fetch();
+    if ($variante === false) {
+        errorApi('La variante no está disponible.', 404);
+    }
+    if ($cantidad > (int) $variante['stock']) {
+        errorApi('Stock insuficiente.', 409);
+    }
+    $_SESSION['level_carrito'][$id] = $cantidad;
+    respuesta(['ok' => true, 'mensaje' => 'Cantidad actualizada.']);
+} catch (PDOException $error) {
+    errorApi('No se pudo actualizar el carrito.', 503);
+}

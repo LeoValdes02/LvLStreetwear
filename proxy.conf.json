@@ -1,10 +1,8 @@
 {
-    "/server/":{
-        "target":"http://localhost/level-streetwear/server/",
-        "secure": false, 
-        "logLevel": "debug",
-        "changeOrigin": true,
-        "pathRewrite": {"^/server":""}
-    }
-
+  "/server/": {
+    "target": "http://localhost/level-streetwear",
+    "secure": false,
+    "changeOrigin": false,
+    "logLevel": "debug"
+  }
 }

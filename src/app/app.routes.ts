@@ -1,14 +1,14 @@
 import { Routes } from '@angular/router';
-import { Libros } from './libros/libros';
-import { LibroDetalles } from './libro-detalles/libro-detalles';
+import { Catalogo } from './catalogo/catalogo';
+import { ProductoDetalles } from './producto-detalles/producto-detalles';
 import { Carrito } from './carrito/carrito';
 import { Pedido } from './pedido/pedido';
 
 export const routes: Routes = [
-    {path : "", pathMatch: "full", redirectTo: "libros"},
-    {path : "libros", component: Libros},
-    {path : "producto/:id", component: LibroDetalles},
-    {path : "libro-detalles", component: LibroDetalles},
-    {path : "carrito", component: Carrito},
-    {path : "pedido", component: Pedido},
+  { path: '', pathMatch: 'full', redirectTo: 'libros' },
+  { path: 'libros', component: Catalogo },
+  { path: 'producto/:id', component: ProductoDetalles },
+  { path: 'carrito', component: Carrito },
+  { path: 'pedido', component: Pedido },
+  { path: '**', redirectTo: 'libros' },
 ];

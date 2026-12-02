@@ -1,59 +1,50 @@
-# TiendaAngularPhp
+# LeVeL Streetwear
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.6.
+## Registro de pedidos simulado
 
-## Development server
+Antes de importar `sql/002_registro_pedidos.sql`, comprueba en phpMyAdmin `SHOW CREATE TABLE productos`, `SHOW CREATE TABLE variantes` y que las tablas `level_pedidos` y `level_pedido_lineas` no existan con otra estructura. La migración crea estas tablas sin modificar `producto_pedido`; para comprobar si ya se aplicó usa `SHOW CREATE TABLE level_pedidos` y `SHOW CREATE TABLE level_pedido_lineas`. No ejecutes el SQL sin hacer antes una copia de seguridad y comprobar compatibilidad.
 
-To start a local development server, run:
+La copia de trabajo está en `D:\2DAW2026\Clases_Ares\angular_php\level-streetwear`; Apache sirve `C:\xampp\htdocs\level-streetwear`. Sincroniza allí `server/rest/registrar-pedido.php` y la migración necesaria, conservando el `server/conexion/config.local.php` de destino. Angular se ejecuta desde la copia de trabajo. Tras importar la migración y arrancar Apache/MySQL, añade variantes al carrito, entra en «Realizar pedido», rellena los datos ficticios y confirma. Verifica el identificador, las líneas, el stock y el carrito. El pago es simulado: no introduzcas datos reales; solo se almacenan cuatro dígitos.
 
-```bash
-ng serve
-```
+Catálogo de ropa con Angular, API PHP/PDO y MySQL. Conserva los componentes originales `libros`, `libro-detalles`, `carrito` y `ServicioTienda`, aunque ahora representan productos y variantes de ropa.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Arranque en XAMPP
 
-## Code scaffolding
+1. Copia esta carpeta completa a `C:\xampp\htdocs\level-streetwear`.
+2. Inicia Apache y MySQL desde el panel de XAMPP.
+3. En phpMyAdmin importa `sql/001_level_streetwear.sql`. El script crea la base `level_streetwear`, no ejecuta `DROP DATABASE` ni borra tablas.
+4. Copia `server/conexion/config.example.php` como `server/conexion/config.local.php`.
+5. Ajusta el DSN, usuario y clave en `config.local.php` si tu instalación no usa los valores habituales de XAMPP. Este archivo está ignorado por Git.
+6. Desde la raíz del proyecto ejecuta `npm ci` y después `npm start`.
+7. Abre `http://localhost:4200`. El proxy reenvía `/server/...` a `http://localhost/level-streetwear/server/...` sin reescribir ni quitar `/server`.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Con Apache en marcha se pueden comprobar estas direcciones:
 
-```bash
-ng generate component component-name
-```
+- `http://localhost/level-streetwear/server/rest/obtener-productos.php`
+- `http://localhost/level-streetwear/server/rest/obtener-producto.php?id=1`
+- `http://localhost/level-streetwear/server/admin/index.php`
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## Comandos de desarrollo
 
 ```bash
-ng build
+npm ci
+npm start
+npm run build
+npm test -- --watch=false
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Para revisar sintaxis PHP con XAMPP:
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
+```powershell
+C:\xampp\php\php.exe -l server\conexion\conexion.php
+C:\xampp\php\php.exe -l server\rest\obtener-productos.php
+C:\xampp\php\php.exe -l server\rest\obtener-producto.php
+C:\xampp\php\php.exe -l server\rest\obtener-productos-carrito.php
+C:\xampp\php\php.exe -l server\admin\index.php
 ```
 
-## Running end-to-end tests
+Las pruebas unitarias de Angular no requieren Apache ni MySQL. En cambio, la carga real del catálogo, el carrito de sesión, las imágenes del panel y las rutas PHP requieren Apache, PHP, MySQL y una `config.local.php` válida.
 
-For end-to-end (e2e) testing, run:
+## Administración
 
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+El panel está en `/server/admin/index.php`. Las altas y ediciones se procesan con PDO, POST y token CSRF. Un producto desactivado se conserva en la base de datos con `activo = 0` y deja de aparecer en el catálogo. Las imágenes aceptan JPG, PNG o WebP de hasta 2 MB; si falla una imagen nueva, la ruta anterior no se reemplaza.

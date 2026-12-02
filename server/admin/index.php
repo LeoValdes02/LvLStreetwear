@@ -1,17 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    
-<?php require "menu.php" ?>
-
-<div>
-    Bienvenido a la parte de administracion
-</div>
-
-</body>
-</html>
+<?php require __DIR__ . '/_admin.php'; ?>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Administración LeVeL</title></head><body>
+<?php require __DIR__ . '/menu.php'; mostrarMensaje(); ?>
+<h1>Panel de control</h1><p>Gestiona los productos y variantes del catálogo DROP 001.</p>
+</body></html>
